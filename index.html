@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARHAM TV</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif}
+header{background:#191a22;padding:15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0}
+.logo{font-size:25px;font-weight:bold;color:white}
+.logo span{color:#ff303d}
+button{background:#ed2638;color:white;border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
+.search{width:100%;padding:13px;border-radius:25px;border:1px solid #444;background:#252630;color:white;margin:15px 0}
+nav{display:flex;gap:9px;overflow:auto;padding:12px}
+nav button{white-space:nowrap;background:#30313a}
+nav button.active{background:#ed2638}
+main{padding:15px}
+h2{font-size:21px}
+.hero{background:linear-gradient(120deg,#252b50,#a51e38);padding:25px;border-radius:15px;margin-bottom:25px}
+.hero h1{font-size:30px;margin:5px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:#20212a;border-radius:12px;overflow:hidden}
+.thumb{height:135px;background:linear-gradient(135deg,#333d69,#9e263b);display:flex;align-items:center;justify-content:center;font-size:45px}
+.info{padding:12px}
+.info h3{margin:5px 0;font-size:17px}
+.info p{color:#aaa;font-size:13px}
+section{margin-bottom:25px}
+footer{text-align:center;padding:25px;color:#aaa;background:#191a22}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ARHAM <span>TV ▶</span></div>
+<button onclick="alert('Login feature coming soon')">Login</button>
+</header>
+<main>
+<input class="search" id="search" placeholder="Search videos..." oninput="filterVideos()">
+<nav>
+<button class="active" onclick="showTab('home',this)">Home</button>
+<button onclick="showTab('shorts',this)">Shorts</button>
+<button onclick="showTab('live',this)">Live</button>
+<button onclick="showTab('upload',this)">Upload</button>
+</nav>
+<section id="home">
+<div class="hero">
+<h1>Welcome to ARHAM TV</h1>
+<p>Watch Videos • Shorts • Live</p>
+<p>आपका अपना वीडियो प्लेटफॉर्म</p>
+</div>
+<h2>Recommended Videos</h2>
+<div class="cards" id="videos">
+<div class="card"><div class="thumb">▶</div><div class="info"><h3>Welcome to ARHAM TV</h3><p>ARHAM TV · Video</p></div></div>
+<div class="card"><div class="thumb">▶</div><div class="info"><h3>Islamic Knowledge</h3><p>ARHAM TV · Learning</p></div></div>
+<div class="card"><div class="thumb">▶</div><div class="info"><h3>New Videos</h3><p>ARHAM TV · Latest</p></div></div>
+</div>
+</section>
+<section id="shorts" class="hidden">
+<h2>ARHAM TV Shorts</h2>
+<p>Short videos will appear here.</p>
+</section>
+<section id="live" class="hidden">
+<h2>Live Streaming</h2>
+<p>Live video feature will be connected in the next stage.</p>
+</section>
+<section id="upload" class="hidden">
+<h2>Upload Video</h2>
+<p>Video upload will be connected with secure storage in the next stage.</p>
+</section>
+</main>
+<footer>© 2026 ARHAM TV · All Rights Reserved</footer>
+<script>
+function showTab(id,btn){
+['home','shorts','live','upload'].forEach(x=>
+document.getElementById(x).classList.toggle('hidden',x!==id));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function filterVideos(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('#videos .card').forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(q)?'':'none';
+});
+}
+</script>
+</body>
+</html>
