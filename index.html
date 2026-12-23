@@ -1,183 +1,250 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARHAM TV - Your Video Platform</title>
+<title>ARHAM TV - Video Platform</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif}
-header{background:#191a22;padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+header{background:#191a22;padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
 .logo{font-size:24px;font-weight:bold}
 .logo span{color:#ff303d}
-button{background:#ed2638;color:white;border:0;border-radius:8px;padding:11px 16px;font-weight:bold;cursor:pointer}
+button{background:#ed2638;color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer}
 main{padding:15px;max-width:1100px;margin:auto}
-input{width:100%;padding:13px;margin:12px 0;background:#252630;color:white;border:1px solid #444;border-radius:10px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 12px;background:#252630;color:white;border:1px solid #555;border-radius:8px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
 nav button{background:#30313a;white-space:nowrap}
 nav button.active{background:#ed2638}
-.hero{background:linear-gradient(120deg,#252b50,#a51e38);padding:25px;border-radius:15px;margin-bottom:25px}
+.panel{background:#20212a;padding:15px;border-radius:12px;margin:15px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.card{background:#20212a;border-radius:12px;overflow:hidden;margin-bottom:15px}
-video{width:100%;display:block;background:#000;max-height:650px}
+.card{background:#20212a;border-radius:12px;overflow:hidden}
+video{width:100%;display:block;background:#000;max-height:400px}
 .info{padding:12px}
-.info p{color:#aaa;font-size:13px}
-section{margin-bottom:25px}
+.small{color:#aaa;font-size:13px}
 .hidden{display:none}
-footer{text-align:center;padding:25px;color:#aaa;background:#191a22}
-#uploadBox{background:#20212a;padding:15px;border-radius:12px}
+footer{text-align:center;padding:25px;color:#aaa}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">ARHAM <span>TV ▶</span></div>
-<button id="loginBtn" onclick="login()">Login</button>
+ <div class="logo">ARHAM <span>TV</span></div>
+ <button id="loginBtn">Login</button>
 </header>
 
 <main>
-<input id="search" placeholder="Search videos..." oninput="searchVideos()">
+ <input id="search" placeholder="वीडियो खोजें..." />
 
-<nav>
-<button class="active" onclick="showTab('home',this)">Home</button>
-<button onclick="showTab('shorts',this)">Shorts</button>
-<button onclick="showTab('live',this)">Live</button>
-<button onclick="showTab('upload',this)">Upload</button>
-</nav>
-<!-- ARHAM TV update -->
-<section id="home">
-<div class="hero">
-<h2>Welcome to ARHAM TV</h2>
-<p>Watch Videos • Shorts • Live</p>
-<p>आपका अपना वीडियो प्लेटफॉर्म</p>
-</div>
+ <nav>
+  <button class="active" onclick="showTab('home',this)">Home</button>
+  <button onclick="showTab('shorts',this)">Shorts</button>
+  <button onclick="showTab('live',this)">Live</button>
+  <button onclick="showTab('upload',this)">Upload</button>
+ </nav>
 
-<h3>Recommended Videos</h3>
+ <section id="home">
+  <div class="panel">
+   <h2>Welcome to ARHAM TV</h2>
+   <p>Watch Videos · Shorts · Live</p>
+   <p>अपनी पसंद के वीडियो देखिए और साझा कीजिए।</p>
+  </div>
+  <h3>Videos</h3>
+  <div class="cards" id="videos"></div>
+ </section>
 
-<div class="cards" id="videos">
+ <section id="shorts" class="hidden">
+  <h2>ARHAM TV Shorts</h2>
+  <p>Short videos जल्द यहाँ दिखाई देंगे।</p>
+ </section>
 
-<div class="card">
-<video controls playsinline preload="metadata">
-<source src="https://vidicflwvpergpwzrfvm.supabase.co/storage/v1/object/public/arham-bin-anas-videos/VID_20261211_032921_535_bsl.mp4" type="video/mp4">
-</video>
-<div class="info">
-<h3>ARHAM TV - पहला वीडियो</h3>
-<p>ARHAM TV • Uploaded Video</p>
-</div>
-</div>
+ <section id="live" class="hidden">
+  <h2>Live Streaming</h2>
+  <p>Live video सुविधा अगले चरण में जोड़ी जाएगी।</p>
+ </section>
 
-</div>
-</section>
+ <section id="upload" class="hidden">
+  <div class="panel">
+   <h2>Upload Video</h2>
+   <p class="small">वीडियो अपलोड करने के लिए पहले Login करें।</p>
+   <label>वीडियो का नाम</label>
+   <input id="title" placeholder="वीडियो का नाम लिखें">
+   <label>वीडियो का विवरण</label>
+   <textarea id="description" placeholder="वीडियो के बारे में लिखें"></textarea>
+   <label>Category</label>
+   <select id="category">
+    <option value="Video">Video</option>
+    <option value="Shorts">Shorts</option>
+    <option value="Islamic">Islamic</option>
+   </select>
+   <label>वीडियो चुनें</label>
+   <input id="videoFile" type="file" accept="video/*">
+   <button id="uploadBtn">Upload Video</button>
+   <p id="uploadMessage" class="small"></p>
+  </div>
+ </section>
 
-<section id="shorts" class="hidden">
-<h2>ARHAM TV Shorts</h2>
-<p>Short videos will appear here.</p>
-</section>
-
-<section id="live" class="hidden">
-<h2>Live Streaming</h2>
-<p>Live video feature will be connected in the next stage.</p>
-</section>
-
-<section id="upload" class="hidden">
-<h2>Upload Video</h2>
-<div id="uploadBox">
-<p>वीडियो अपलोड करने के लिए पहले Admin Login करें।</p>
-<input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime">
-<button onclick="uploadVideo()">Upload Video</button>
-<p id="status"></p>
-</div>
-</section>
-
+ <section id="loginPanel" class="hidden">
+  <div class="panel">
+   <h2>ARHAM TV Login</h2>
+   <input id="email" type="email" placeholder="Email">
+   <input id="password" type="password" placeholder="Password">
+   <button id="signInBtn">Sign In</button>
+   <button id="signOutBtn" class="hidden">Logout</button>
+   <p id="loginMessage" class="small"></p>
+  </div>
+ </section>
 </main>
 
-<footer>© 2026 ARHAM TV • All Rights Reserved</footer>
+<footer>© ARHAM TV</footer>
 
 <script>
 const SUPABASE_URL = "https://vidicflwvpergpwzrfvm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NS-fGGuFaW9ZUo7W6fiLSw_bW3WiK8E";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const BUCKET = "arham-bin-anas-videos";
 
-function showTab(id,btn){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
+function showTab(id, btn) {
+ document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+ if(btn) btn.classList.add("active");
 }
 
-async function login(){
-const email=prompt("Admin Email लिखिए:");
-if(!email)return;
-const password=prompt("Admin Password लिखिए:");
-if(!password)return;
-const {error}=await db.auth.signInWithPassword({email,password});
-if(error){alert("Login नहीं हुआ: "+error.message);return;}
-updateLogin();
-alert("Login सफल हुआ!");
+document.getElementById("loginBtn").onclick = () => {
+ document.getElementById("loginPanel").classList.toggle("hidden");
+};
+
+async function checkLogin() {
+ const {data:{session}} = await db.auth.getSession();
+ const loggedIn = !!session;
+ document.getElementById("loginBtn").textContent = loggedIn ? "Account" : "Login";
+ document.getElementById("signOutBtn").classList.toggle("hidden",!loggedIn);
+ document.getElementById("signInBtn").classList.toggle("hidden",loggedIn);
 }
 
-async function updateLogin(){
-const {data}=await db.auth.getSession();
-document.getElementById('loginBtn').textContent=
-data.session?"Admin Logout":"Login";
+document.getElementById("signInBtn").onclick = async () => {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const msg = document.getElementById("loginMessage");
+ msg.textContent = "Logging in...";
+ const {error} = await db.auth.signInWithPassword({email,password});
+ msg.textContent = error ? error.message : "Login successful!";
+ if(!error) await checkLogin();
+};
+
+document.getElementById("signOutBtn").onclick = async () => {
+ await db.auth.signOut();
+ document.getElementById("loginMessage").textContent = "Logged out";
+ await checkLogin();
+};
+
+async function loadVideos() {
+ const box = document.getElementById("videos");
+ box.innerHTML = "";
+ const {data,error} = await db.from("arham_tv_videos")
+   .select("*").order("created_at",{ascending:false});
+
+ if(error) {
+  box.innerHTML = "<p>वीडियो लोड नहीं हो सके। कृपया बाद में कोशिश करें।</p>";
+  return;
+ }
+
+ data.forEach(v => {
+  if(!v.video_url) return;
+  const card = document.createElement("div");
+  card.className = "card";
+  const video = document.createElement("video");
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.src = v.video_url;
+  const info = document.createElement("div");
+  info.className = "info";
+  const heading = document.createElement("h3");
+  heading.textContent = v.title || "ARHAM TV Video";
+  const desc = document.createElement("p");
+  desc.className = "small";
+  desc.textContent = v.description || "";
+  info.append(heading,desc);
+  card.append(video,info);
+  box.append(card);
+ });
 }
 
-document.getElementById('loginBtn').addEventListener('click',async function(e){
-if(this.textContent==="Admin Logout"){
-e.stopImmediatePropagation();
-await db.auth.signOut();
-updateLogin();
-}
+document.getElementById("uploadBtn").onclick = async () => {
+ const msg = document.getElementById("uploadMessage");
+ const title = document.getElementById("title").value.trim();
+ const description = document.getElementById("description").value.trim();
+ const category = document.getElementById("category").value;
+ const file = document.getElementById("videoFile").files[0];
+
+ if(!title || !file) {
+  msg.textContent = "वीडियो का नाम और वीडियो फाइल चुनें।";
+  return;
+ }
+
+ const {data:{session}} = await db.auth.getSession();
+ if(!session) {
+  msg.textContent = "पहले Login कीजिए।";
+  return;
+ }
+
+ if(!file.type.startsWith("video/")) {
+  msg.textContent = "कृपया वीडियो फाइल चुनें।";
+  return;
+ }
+
+ msg.textContent = "वीडियो अपलोड हो रहा है...";
+ document.getElementById("uploadBtn").disabled = true;
+
+ try {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path = Date.now() + "_" + safeName;
+
+  const {error:uploadError} = await db.storage
+   .from(BUCKET).upload(path,file,{contentType:file.type});
+
+  if(uploadError) throw uploadError;
+
+  const {data:urlData} = db.storage.from(BUCKET).getPublicUrl(path);
+
+  const {error:insertError} = await db.from("arham_tv_videos").insert({
+   title,
+   description,
+   video_url:urlData.publicUrl,
+   category,
+   status:"approved"
+  });
+
+  if(insertError) throw insertError;
+
+  msg.textContent = "वीडियो सफलतापूर्वक अपलोड हो गया!";
+  document.getElementById("title").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("videoFile").value = "";
+  await loadVideos();
+
+ } catch(error) {
+  msg.textContent = "अपलोड नहीं हुआ: " + error.message;
+ } finally {
+  document.getElementById("uploadBtn").disabled = false;
+ }
+};
+
+document.getElementById("search").addEventListener("input",e=>{
+ const term = e.target.value.toLowerCase();
+ document.querySelectorAll("#videos .card").forEach(card=>{
+  card.style.display = card.textContent.toLowerCase().includes(term) ? "" : "none";
+ });
 });
 
-async function uploadVideo(){
-const {data}=await db.auth.getSession();
-if(!data.session){
-alert("पहले Admin Login करें।");
-return;
-}
-const file=document.getElementById('videoFile').files[0];
-if(!file){alert("पहले वीडियो चुनिए।");return;}
-if(file.size>100*1024*1024){
-alert("वीडियो 100 MB से छोटा होना चाहिए।");
-return;
-}
-const status=document.getElementById('status');
-status.textContent="वीडियो अपलोड हो रहा है...";
-const path=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const {error}=await db.storage.from('arham-bin-anas-videos').upload(path,file);
-if(error){
-status.textContent="Upload Error: "+error.message;
-return;
-}
-const {data:url}=db.storage.from('arham-bin-anas-videos').getPublicUrl(path);
-const card=document.createElement('div');
-card.className='card';
-const video=document.createElement('video');
-video.controls=true;
-video.playsInline=true;
-video.src=url.publicUrl;
-const info=document.createElement('div');
-info.className='info';
-const heading=document.createElement('h3');
-heading.textContent=file.name;
-info.appendChild(heading);
-card.append(video,info);
-document.getElementById('videos').prepend(card);
-status.textContent="वीडियो सफलतापूर्वक अपलोड हो गया!";
-document.getElementById('videoFile').value="";
-}
-
-function searchVideos(){
-const q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.card').forEach(card=>{
-card.style.display=card.innerText.toLowerCase().includes(q)?"block":"none";
-});
-}
-
-updateLogin();
+db.auth.onAuthStateChange(() => checkLogin());
+checkLogin();
+loadVideos();
 </script>
 </body>
 </html>
